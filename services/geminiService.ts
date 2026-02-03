@@ -1,14 +1,24 @@
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { NodeType, NodeData, ChatMessage } from '../types';
 
+// Helper to safely get env variable without crashing in browser
+const getEnvApiKey = () => {
+  try {
+    // @ts-ignore
+    return typeof process !== 'undefined' ? process.env?.API_KEY : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 // Check if API key exists in storage or env
 export const hasApiKey = (): boolean => {
-  return !!(localStorage.getItem('case_mind_api_key') || process.env.API_KEY);
+  return !!(localStorage.getItem('case_mind_api_key') || getEnvApiKey());
 };
 
 const getAiClient = () => {
   // Prioritize local storage key, fallback to env (if available during build)
-  const apiKey = localStorage.getItem('case_mind_api_key') || process.env.API_KEY;
+  const apiKey = localStorage.getItem('case_mind_api_key') || getEnvApiKey();
   
   if (!apiKey) {
     console.warn("Gemini API Key is missing. Please set it in Settings.");
